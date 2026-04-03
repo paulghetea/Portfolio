@@ -1,12 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -14,21 +7,46 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Transaction {
-  id              Int             @id @default(autoincrement())
-  asset           String
-  type            TransactionType
-  quantity        Decimal         @db.Decimal(18, 8)
-  unitPrice       Decimal         @db.Decimal(18, 2)
-  fee             Decimal?        @db.Decimal(18, 2)
-  feeCurrency     String?
-  transactionDate DateTime
-  source          String          @default("MANUAL")
-  notes           String?
-  createdAt       DateTime        @default(now())
-}
-
 enum TransactionType {
   BUY
   SELL
+}
+
+enum AssetType {
+  CRYPTO
+  STOCK
+}
+
+enum SourceType {
+  MANUAL
+  API
+}
+
+model Transaction {
+  id               String           @id @default(uuid()) @db.Uuid
+  userId           String?          @db.Uuid
+
+  assetSymbol      String           @db.VarChar(10)
+  assetType        AssetType
+  transactionType  TransactionType
+
+  quantity         Decimal          @db.Decimal(18, 8)
+  unitPrice        Decimal          @db.Decimal(18, 8)
+  quoteCurrency    String           @db.VarChar(5)
+
+  feeAmount        Decimal?         @db.Decimal(18, 8)
+  feeCurrency      String?          @db.VarChar(10)
+
+  fxFeeAmount      Decimal?         @db.Decimal(18, 8)
+  fxFeeCurrency    String?          @db.VarChar(10)
+
+  broker           String?          @db.VarChar(50)
+
+  transactionDate  DateTime
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime?        @updatedAt
+
+  source           SourceType
+
+  @@map("transaction")
 }
