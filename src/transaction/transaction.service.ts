@@ -1,41 +1,28 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { TransactionRepository } from './transaction.repository';
+import { CreateTransactionInput, CreateTransactionData } from '../types/transaction';
+import { Transaction } from '../generated/prisma/client';
 
 export class TransactionService {
-  async createTransaction(data: {
-    userId?: string;
-    assetSymbol: string;
-    assetType: 'CRYPTO' | 'STOCK';
-    transactionType: 'BUY' | 'SELL';
-    quantity: number;
-    unitPrice: number;
-    quoteCurrency: string;
-    feeAmount?: number;
-    feeCurrency?: string;
-    fxFeeAmount?: number;
-    fxFeeCurrency?: string;
-    broker?: string;
-    transactionDate: string;
-    source: 'MANUAL' | 'API';
-  }) {
-    return prisma.transaction.create({
-      data: {
-        userId: data.userId ?? null,
-        assetSymbol: data.assetSymbol,
-        assetType: data.assetType,
-        transactionType: data.transactionType,
-        quantity: data.quantity,
-        unitPrice: data.unitPrice,
-        quoteCurrency: data.quoteCurrency,
-        feeAmount: data.feeAmount ?? null,
-        feeCurrency: data.feeCurrency ?? null,
-        fxFeeAmount: data.fxFeeAmount ?? null,
-        fxFeeCurrency: data.fxFeeCurrency ?? null,
-        broker: data.broker ?? null,
-        transactionDate: new Date(data.transactionDate),
-        source: data.source
-      }
-    });
+  constructor(private repo: TransactionRepository) {}
+
+  async createTransaction(data: CreateTransactionInput): Promise<Transaction> {
+    const transactionData: CreateTransactionData = {
+      userId: data.userId ?? null,
+      assetSymbol: data.assetSymbol,
+      assetType: data.assetType,
+      transactionType: data.transactionType,
+      quantity: data.quantity,
+      unitPrice: data.unitPrice,
+      quoteCurrency: data.quoteCurrency,
+      feeAmount: data.feeAmount ?? null,
+      feeCurrency: data.feeCurrency ?? null,
+      fxFeeAmount: data.fxFeeAmount ?? null,
+      fxFeeCurrency: data.fxFeeCurrency ?? null,
+      broker: data.broker ?? null,
+      transactionDate: new Date(data.transactionDate),
+      source: data.source
+    };
+
+    return this.repo.createTransaction(transactionData);
   }
 }
